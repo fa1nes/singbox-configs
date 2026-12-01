@@ -80,3 +80,8 @@ https://raw.githubusercontent.com/fa1nes/singbox-configs/sub-store/js/sfi-substo
 - 落地地区限定为 `HK`、`TW`、`SG`、`US`、`JP`、`DE`。落地订阅里没有对应地区节点时，该入口
   不做链式处理、保持直连，也不会产生悬空引用；认不出地区的落地节点直接丢弃。
 - 落地订阅里的节点只用于配对，不会作为独立节点出现在面板上。
+
+## 地区组与分流升级
+
+- 已取消独立 `YOUTUBE` 策略组与重复子集 `geosite-youtube`、`geosite-google-gemini`（模板远程规则集精简为 14 个）：全部 Google 服务（含 Gemini、YouTube）统一由 `geosite-google` 分流，模板中默认指向 `PROXY`，脚本检测到订阅存在 `US` 节点并创建 `US` 组时自动升级为 `US`，无 `US` 节点时保持回落 `PROXY`。
+- 脚本仍按订阅中的香港节点动态创建 `HK` 策略组并支持 `HK` 落地链式节点配对（`IEPL->HK` 等），但不再为 Gemini 单独分流至 `HK`。
