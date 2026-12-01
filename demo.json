@@ -16,12 +16,6 @@
         "server": "223.5.5.5"
       },
       {
-        "tag": "unicom",
-        "type": "udp",
-        "detour": "DIRECT",
-        "server": "202.106.46.151"
-      },
-      {
         "tag": "cloudflare",
         "type": "https",
         "detour": "PROXY",
@@ -31,7 +25,7 @@
         "tag": "fakeip",
         "type": "fakeip",
         "inet4_range": "198.18.0.0/15",
-        "inet6_range": "fc00::/18"
+        "inet6_range": "2001:2::/48"
       },
       {
         "tag": "tailscale",
@@ -47,6 +41,13 @@
         "disable_optimistic_cache": true
       },
       {
+        "domain_suffix": [
+          ".local",
+          ".lan"
+        ],
+        "action": "predefined"
+      },
+      {
         "query_type": [
           "HTTPS",
           "SVCB"
@@ -54,18 +55,10 @@
         "action": "predefined"
       },
       {
-        "domain": [
-          "cpa.loocc.com",
-          "sub-store.loocc.com"
+        "rule_set": [
+          "fakeip-filter",
+          "geosite-apple"
         ],
-        "server": "aliyun"
-      },
-      {
-        "rule_set": "fakeip-filter",
-        "server": "aliyun"
-      },
-      {
-        "rule_set": "geosite-apple",
         "server": "aliyun"
       },
       {
@@ -73,60 +66,37 @@
         "server": "cloudflare"
       },
       {
-        "rule_set": "geosite-geolocation-!cn",
-        "invert": true,
-        "timeout": "300ms",
-        "action": "evaluate",
-        "server": "unicom",
-        "tag": "cn-isp",
-        "speculative": true
+        "rule_set": [
+          "geosite-google",
+          "geosite-geolocation-!cn"
+        ],
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
       },
       {
-        "rule_set": "geosite-geolocation-!cn",
-        "invert": true,
-        "timeout": "300ms",
+        "rule_set": [
+          "geosite-google",
+          "geosite-geolocation-!cn"
+        ],
+        "server": "cloudflare"
+      },
+      {
+        "rule_set": "geosite-cn",
+        "server": "aliyun"
+      },
+      {
         "action": "evaluate",
         "server": "aliyun",
-        "tag": "cn-doh",
-        "speculative": true
+        "timeout": "2s"
       },
       {
-        "match_response": "cn-isp",
+        "match_response": true,
         "response_rcode": "NOERROR",
         "rule_set": "geoip-cn",
-        "ip_accept_any": true,
-        "action": "respond",
-        "race": true
-      },
-      {
-        "match_response": "cn-doh",
-        "response_rcode": "NOERROR",
-        "rule_set": "geoip-cn",
-        "ip_accept_any": true,
-        "action": "respond",
-        "race": true
-      },
-      {
-        "rule_set": [
-          "geosite-cn",
-          "geosite-geolocation-cn"
-        ],
-        "match_response": "cn-isp",
-        "response_rcode": "NOERROR",
-        "ip_accept_any": true,
-        "action": "respond",
-        "race": true
-      },
-      {
-        "rule_set": [
-          "geosite-cn",
-          "geosite-geolocation-cn"
-        ],
-        "match_response": "cn-doh",
-        "response_rcode": "NOERROR",
-        "ip_accept_any": true,
-        "action": "respond",
-        "race": true
+        "action": "respond"
       },
       {
         "query_type": [
@@ -139,11 +109,11 @@
     "final": "cloudflare",
     "cache_capacity": 4096,
     "reverse_mapping": true,
-    "timeout": "4s",
     "optimistic": {
       "enabled": true,
       "timeout": "1h"
-    }
+    },
+    "timeout": "4s"
   },
   "http_clients": [
     {
@@ -174,6 +144,8 @@
         "172.19.0.1/30",
         "fdfe:dcba:9876::1/126"
       ],
+      "mtu": 65535,
+      "dns_mode": "hijack",
       "auto_route": true,
       "strict_route": true,
       "udp_timeout": "60s",
@@ -199,7 +171,6 @@
       "providers": [
         "SUB"
       ],
-      "exclude": "(?i)(warp)",
       "interrupt_exist_connections": true
     },
     {
@@ -207,17 +178,6 @@
       "type": "selector",
       "providers": [
         "SUB"
-      ],
-      "exclude": "(?i)(warp)",
-      "interrupt_exist_connections": true
-    },
-    {
-      "tag": "YOUTUBE",
-      "type": "selector",
-      "outbounds": [
-        "HK",
-        "US",
-        "JP"
       ],
       "interrupt_exist_connections": true
     },
@@ -227,7 +187,6 @@
       "providers": [
         "SUB"
       ],
-      "exclude": "(?i)(warp)",
       "interrupt_exist_connections": true
     },
     {
@@ -236,7 +195,6 @@
       "providers": [
         "SUB"
       ],
-      "exclude": "(?i)(warp)",
       "interrupt_exist_connections": true
     },
     {
@@ -248,17 +206,6 @@
       "providers": [
         "SUB"
       ],
-      "exclude": "(?i)(warp)",
-      "interrupt_exist_connections": true
-    },
-    {
-      "tag": "HK",
-      "type": "selector",
-      "providers": [
-        "SUB"
-      ],
-      "exclude": "(?i)(warp)",
-      "include": "(?i)(香港|港|🇭🇰|hong ?kong|(^|[^a-z])hkg?([0-9]+)?([^a-z]|$))",
       "interrupt_exist_connections": true
     },
     {
@@ -267,7 +214,6 @@
       "providers": [
         "SUB"
       ],
-      "exclude": "(?i)(warp)",
       "include": "(?i)(台湾|臺灣|台灣|🇹🇼|tai ?wan|(^|[^a-z])tw([0-9]+)?([^a-z]|$))",
       "interrupt_exist_connections": true
     },
@@ -277,7 +223,6 @@
       "providers": [
         "SUB"
       ],
-      "exclude": "(?i)(warp)",
       "include": "(?i)(新加坡|狮城|獅城|🇸🇬|singapore|(^|[^a-z])sg([0-9]+)?([^a-z]|$))",
       "interrupt_exist_connections": true
     },
@@ -287,18 +232,7 @@
       "providers": [
         "SUB"
       ],
-      "exclude": "(?i)(warp)",
       "include": "(?i)(美国|美國|美西|美东|美東|🇺🇸|united ?states|america|(^|[^a-z])usa?([0-9]+)?([^a-z]|$))",
-      "interrupt_exist_connections": true
-    },
-    {
-      "tag": "JP",
-      "type": "selector",
-      "providers": [
-        "SUB"
-      ],
-      "exclude": "(?i)(warp)",
-      "include": "(?i)(日本|东京|東京|🇯🇵|japan|(^|[^a-z])jp([0-9]+)?([^a-z]|$))",
       "interrupt_exist_connections": true
     },
     {
@@ -318,9 +252,10 @@
       "url": "https://example.com/subscription",
       "http_client": "sub-download",
       "update_interval": "24h",
+      "exclude": "(?i)(warp)",
       "health_check": {
         "enabled": true,
-        "url": "https://example.com/subscription",
+        "url": "http://cp.cloudflare.com/generate_204",
         "interval": "1h",
         "timeout": "10s"
       }
@@ -336,16 +271,6 @@
           "mtr.exe"
         ],
         "outbound": "DIRECT"
-      },
-      {
-        "network": "udp",
-        "port": 443,
-        "rule_set": [
-          "geosite-cn",
-          "geosite-geolocation-cn",
-          "geoip-cn"
-        ],
-        "action": "reject"
       },
       {
         "preferred_by": "ts-ep",
@@ -379,21 +304,14 @@
         "action": "reject"
       },
       {
-        "process_name": [
-          "IDMan.exe",
-          "IEMonitor.exe"
-        ],
-        "outbound": "DOWNLOAD"
+        "network": "icmp",
+        "action": "bypass",
+        "outbound": "DIRECT"
       },
       {
         "rule_set": "polluted-ip",
         "action": "reject",
         "method": "drop"
-      },
-      {
-        "network": "icmp",
-        "action": "bypass",
-        "outbound": "DIRECT"
       },
       {
         "action": "sniff",
@@ -402,17 +320,41 @@
           "quic",
           "http",
           "dns",
-          "bittorrent"
+          "bittorrent",
+          "stun"
         ]
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "network": "udp",
+        "port": 443,
+        "rule_set": [
+          "geosite-cn",
+          "geoip-cn"
+        ],
+        "action": "reject"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "protocol": "stun"
+          },
+          {
+            "rule_set": "geoip-cn",
+            "invert": true
+          }
+        ],
+        "action": "reject"
       },
       {
         "rule_set": "doh-block",
         "port": 443,
         "action": "reject"
-      },
-      {
-        "protocol": "dns",
-        "action": "hijack-dns"
       },
       {
         "protocol": "bittorrent",
@@ -427,19 +369,11 @@
         "outbound": "GLOBAL"
       },
       {
-        "domain": [
-          "cpa.loocc.com",
-          "sub-store.loocc.com"
+        "process_name": [
+          "IDMan.exe",
+          "IEMonitor.exe"
         ],
-        "outbound": "DIRECT"
-      },
-      {
-        "domain_suffix": "bgp.tools",
-        "outbound": "TW"
-      },
-      {
-        "rule_set": "speedtest-international",
-        "outbound": "SPEEDTEST"
+        "outbound": "DOWNLOAD"
       },
       {
         "domain": "token.safebrowsing.apple",
@@ -450,8 +384,12 @@
         "outbound": "DIRECT"
       },
       {
-        "rule_set": "geosite-google-gemini",
-        "outbound": "HK"
+        "domain_suffix": "bgp.tools",
+        "outbound": "TW"
+      },
+      {
+        "rule_set": "speedtest-international",
+        "outbound": "SPEEDTEST"
       },
       {
         "rule_set": "geosite-category-ai-!cn",
@@ -466,8 +404,8 @@
         "outbound": "EMBY"
       },
       {
-        "rule_set": "geosite-youtube",
-        "outbound": "YOUTUBE"
+        "rule_set": "geosite-google",
+        "outbound": "US"
       },
       {
         "rule_set": "telegram-dc5",
@@ -482,10 +420,6 @@
         "outbound": "PROXY"
       },
       {
-        "rule_set": "geosite-google",
-        "outbound": "PROXY"
-      },
-      {
         "rule_set": "geosite-geolocation-!cn",
         "outbound": "PROXY"
       },
@@ -497,7 +431,6 @@
       {
         "rule_set": [
           "geosite-cn",
-          "geosite-geolocation-cn",
           "geoip-cn"
         ],
         "outbound": "DIRECT"
@@ -515,9 +448,6 @@
           "geosite-meta",
           "geosite-apple",
           "geosite-google",
-          "geosite-google-gemini",
-          "geosite-youtube",
-          "geosite-geolocation-cn",
           "geosite-category-ai-!cn",
           "geosite-geolocation-!cn"
         ],
