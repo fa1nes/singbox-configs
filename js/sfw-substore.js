@@ -59,7 +59,7 @@ const BASE_TAGS = new Set(['DIRECT', 'bridge-out']);
 
 // 模板里固定存在的策略组
 const FIXED_POLICY_TAGS = new Set([
-  'PROXY', 'GLOBAL', 'YOUTUBE', 'EMBY', 'SPEEDTEST', 'DOWNLOAD',
+  'PROXY', 'GLOBAL', 'EMBY', 'SPEEDTEST', 'DOWNLOAD',
 ]);
 
 // 按需创建的分组：订阅里没有对应节点就不建组，顺序即面板展示顺序
@@ -71,7 +71,7 @@ const REGION_RULE_TARGETS = [
   { match: (rule) => rule.rule_set === 'telegram-dc13', region: 'US' },
   { match: (rule) => rule.rule_set === 'telegram-dc24', region: 'DE' },
   { match: (rule) => rule.rule_set === 'geosite-category-ai-!cn', region: 'US' },
-  { match: (rule) => rule.rule_set === 'geosite-google-gemini', region: 'HK' },
+  { match: (rule) => rule.rule_set === 'geosite-google', region: 'US' },
 ];
 const REGION_FALLBACK = 'PROXY';
 
@@ -92,9 +92,11 @@ const primaryRaw = await produceArtifact({
   produceType: 'internal',
 });
 
-const primaryProxies = normalizeProxyList(
-  (primaryRaw || []).filter((proxy) => proxy && proxy.tag && !/warp|cloudflare/i.test(proxy.tag)),
-  usedTags,
+const primaryProxies = sortFreeLast(
+  normalizeProxyList(
+    (primaryRaw || []).filter((proxy) => proxy && proxy.tag && !/warp|cloudflare/i.test(proxy.tag)),
+    usedTags,
+  ),
 );
 
 let landingProxies = [];
@@ -197,14 +199,9 @@ function fillPolicyGroups(config, proxies) {
   syncRegionGroups(config, regionTags);
   syncRegionRules(config, regionTags);
 
-  const regionalPolicy = (regions) => {
-    const values = uniq(regions.flatMap((region) => regionTags[region] || []));
-    return fallback(values, allOrDirect);
-  };
   const groups = {
     PROXY: allOrDirect,
     GLOBAL: allOrDirect,
-    YOUTUBE: regionalPolicy(['HK', 'US', 'JP']),
     EMBY: allOrDirect,
     SPEEDTEST: allOrDirect,
     DOWNLOAD: uniq(all.concat(['DIRECT'])),
@@ -212,6 +209,7 @@ function fillPolicyGroups(config, proxies) {
 
   for (const outbound of config.outbounds || []) {
     if (!outbound || !Object.prototype.hasOwnProperty.call(groups, outbound.tag)) continue;
+    outbound.type = 'selector';
     outbound.outbounds = groups[outbound.tag];
     outbound.interrupt_exist_connections = true;
   }
@@ -335,10 +333,16 @@ function tags(proxies, regex) {
     .map((proxy) => proxy.tag);
 }
 
-function fallback(values, fallbackValues) {
-  return values.length ? values : fallbackValues;
-}
-
 function uniq(values) {
   return [...new Set(values)];
+}
+
+function sortFreeLast(proxies) {
+  const regular = [];
+  const free = [];
+  for (const proxy of proxies) {
+    if (/free/i.test(proxy.tag)) free.push(proxy);
+    else regular.push(proxy);
+  }
+  return regular.concat(free);
 }
