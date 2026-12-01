@@ -58,7 +58,7 @@ const CHAIN_REGIONS = ['HK', 'TW', 'SG', 'US', 'JP', 'DE'];
 const BASE_TAGS = new Set(['DIRECT']);
 
 // 模板里固定存在的策略组
-const FIXED_POLICY_TAGS = new Set(['PROXY', 'GLOBAL', 'YOUTUBE', 'EMBY', 'SPEEDTEST']);
+const FIXED_POLICY_TAGS = new Set(['PROXY', 'GLOBAL', 'EMBY', 'SPEEDTEST']);
 
 // 按需创建的分组：订阅里没有对应节点就不建组，顺序即面板展示顺序
 const REGION_GROUP_ORDER = ['HK', 'TW', 'SG', 'US', 'JP', 'DE', 'OTHERS'];
@@ -69,7 +69,7 @@ const REGION_RULE_TARGETS = [
   { match: (rule) => rule.rule_set === 'telegram-dc13', region: 'US' },
   { match: (rule) => rule.rule_set === 'telegram-dc24', region: 'DE' },
   { match: (rule) => rule.rule_set === 'geosite-category-ai-!cn', region: 'US' },
-  { match: (rule) => rule.rule_set === 'geosite-google-gemini', region: 'HK' },
+  { match: (rule) => rule.rule_set === 'geosite-google', region: 'US' },
 ];
 const REGION_FALLBACK = 'PROXY';
 
@@ -197,17 +197,11 @@ function fillPolicyGroups(config, proxies) {
   syncRegionGroups(config, regionTags);
   syncRegionRules(config, regionTags);
 
-  const regionalPolicy = (regions) => {
-    const values = uniq(regions.flatMap((region) => regionTags[region] || []));
-    return fallback(values, allOrDirect);
-  };
-
   const groups = {
     PROXY: allOrDirect,
     GLOBAL: allOrDirect,
     EMBY: allOrDirect,
     SPEEDTEST: allOrDirect,
-    YOUTUBE: regionalPolicy(['HK', 'US', 'JP']),
   };
 
   for (const outbound of config.outbounds || []) {
@@ -334,14 +328,6 @@ function tags(proxies, regex) {
   return (proxies || [])
     .filter((proxy) => proxy && proxy.tag && (!regex || regex.test(proxy.tag)))
     .map((proxy) => proxy.tag);
-}
-
-function fallback(values, fallbackValues) {
-  return values.length ? values : fallbackValues;
-}
-
-function uniq(values) {
-  return [...new Set(values)];
 }
 
 function sortFreeLast(proxies) {
