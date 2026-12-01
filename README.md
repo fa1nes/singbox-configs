@@ -12,19 +12,21 @@
 
 ## 内核版本
 
-模板使用了 sing-box 1.14 的多标签远程规则集、Tailscale `preferred_by`、MagicDNS 和新版 TUN 默认 DNS 劫持：
+模板使用了 sing-box `1.14+` 的多标签远程规则集、四段式零竞速 DNS 管线（匿名 `evaluate`/`respond`、`match_response: true`）、Tailscale `preferred_by`、MagicDNS 和新版 TUN 默认 DNS 劫持：
 
-- 官方内核：最低建议 `1.14.0-alpha.47`，推荐使用当前 `1.14.0-alpha.48` 或更高版本。
-- reF1nd 内核：最低建议 `1.14.0-alpha.46-reF1nd.1`，推荐跟随最新 `reF1nd-testing-next`。
-- 旧版内核无法解析数组形式的 `route.rule_set[].tag`，不要直接加载这些模板。
+- 官方内核：`sfw-template` 最低 **`1.14.0-beta.1`**，`sfi-template` 因使用 Tailscale `on_demand` 最低 **`1.15.0-alpha.1`**；统一推荐 **`1.15.0-alpha.15`** 或更高版本。
+- reF1nd 内核：`windows` 最低 **`1.14.0-beta.1-reF1nd`**；`linux` 因 `route_exclude_address_set` 与端口 53 DNS 劫持共存需 `31731968f` 修复，最低 **`1.15.0-alpha.14-reF1nd`**；统一推荐跟随最新 **`reF1nd-testing`**。
+- 旧版内核无法解析数组形式的 `route.rule_set[].tag` 与 `evaluate`/`respond` 规则，不要直接加载这些模板。
 
-## 规则集约定
+## 规则集与订阅约定
 
-- 远程规则集统一放在 `route.rules` 后方集中定义。
+- 远程规则集统一放在 `route.rules` 后方集中定义（`sfi`/`sfw` 模板共 14 个、`linux` 共 11 个、`windows` 示例含 `geosite-meta` 共 15 个，已精简去重以降低启动加载与移动端内存开销）。
 - 规则集 CDN 统一使用 `https://cdn.jsdelivr.net/gh`。
 - 自维护规则统一使用 `https://cdn.jsdelivr.net/gh/fa1nes/sing-box-rules@main/srs/`。
 - 多标签规则集使用 `{tag}` 占位符，减少重复配置。
 - 同一来源内的规则集标签按长度由短到长排列，Telegram DC 规则保持连续。
+- 已取消独立 `YOUTUBE` 策略组、非模板无引用 `HK` 组及重复子集 `geosite-youtube`、`geosite-google-gemini`：全部 Google 服务（含 Gemini、YouTube）统一由 `geosite-google` 分流至 `US`（`sub-store` 模板默认指向 `PROXY`，由脚本按订阅节点按需升级或回落）。
+- reF1nd 分支模板统一在 `providers[0].exclude` 收口排除 `(?i)(warp)` 节点，避免策略组重复声明并在解析期直接丢弃。
 - 模板中的订阅地址、Tailscale 密钥、主机名和 API 密钥均使用占位符。
 
 ## 选择建议
