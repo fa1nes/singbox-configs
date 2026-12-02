@@ -160,8 +160,7 @@
       ],
       "include_interface": [
         "br-lan"
-      ],
-      "udp_timeout": "60s"
+      ]
     },
     {
       "tag": "socks-lan",
@@ -317,8 +316,7 @@
       },
       {
         "rule_set": "polluted-ip",
-        "action": "reject",
-        "method": "drop"
+        "action": "reject"
       },
       {
         "action": "sniff",
