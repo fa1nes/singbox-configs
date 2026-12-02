@@ -17,7 +17,7 @@ Windows sing-box 配置模板，配置文件为 `demo.json`。
 - `mixed-in` 监听 `127.0.0.1:7890`。
 - TUN 开启 `auto_route` 和 `strict_route`，并显式保留 `mtu: 65535` 与 `dns_mode: "hijack"`。
 - `tun.platform.http_proxy` 指向本地 `127.0.0.1:7890`，供支持该平台接口的 Windows 图形客户端设置系统代理。
-- TUN 使用 `udp_timeout: "60s"`；最新内核默认已经采用 endpoint-independent UDP 映射和过滤，无需重复添加旧字段。
+- TUN 省略 `udp_timeout`（使用内核默认值 `5m`）；最新内核默认已经采用 endpoint-independent UDP 映射和过滤，无需重复添加旧字段。
 - `tun-in` 排在 `mixed-in` 前方仅用于统一排版；两个入站独立监听，顺序不会改变流量接管关系。
 - `strict_route` 可降低 Windows 多宿主 DNS 泄漏，但可能影响 VirtualBox 等特殊虚拟网络软件。
 - 如果其他代理程序已经占用 7890，需要先关闭冲突程序或自行修改 `mixed-in` 与 HTTP 代理端口。
