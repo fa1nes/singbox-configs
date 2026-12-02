@@ -15,7 +15,7 @@ Linux 网关与 OpenWrt / ImmortalWrt 透明代理模板，配置文件为 `demo
 - TUN 开启 `auto_route`、`auto_redirect` 和 `strict_route`，显式保留 `mtu: 65535` 与 `dns_mode: "hijack"`，并启用 `route_exclude_address_set: ["geoip-cn"]` 将国内流量在首包即交还内核原生转发。
 - `auto_redirect` 使用 nftables，并可自动接入 OpenWrt fw4。
 - 仅接管 `br-lan`，接口名称不同的设备需要自行修改 `include_interface`。
-- TUN 使用 `udp_timeout: "60s"`；最新内核默认已经使用 endpoint-independent UDP NAT，无需旧的 `endpoint_independent_nat` 字段。
+- TUN 省略 `udp_timeout`（使用内核默认值 `5m`）；最新内核默认已经使用 endpoint-independent UDP NAT，无需旧的 `endpoint_independent_nat` 字段。
 - Linux 本机地址的 DNS 无法完全依赖 TUN DNAT，因此保留了回环地址 53 端口的显式 `hijack-dns` 规则。
 
 ## 私有网络
