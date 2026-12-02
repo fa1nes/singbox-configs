@@ -142,7 +142,6 @@
       "mtu": 4064,
       "dns_mode": "hijack",
       "auto_route": true,
-      "udp_timeout": "5m",
       "platform": {
         "http_proxy": {
           "enabled": true,
