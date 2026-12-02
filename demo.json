@@ -148,7 +148,6 @@
       "dns_mode": "hijack",
       "auto_route": true,
       "strict_route": true,
-      "udp_timeout": "60s",
       "platform": {
         "http_proxy": {
           "enabled": true,
@@ -310,8 +309,7 @@
       },
       {
         "rule_set": "polluted-ip",
-        "action": "reject",
-        "method": "drop"
+        "action": "reject"
       },
       {
         "action": "sniff",
