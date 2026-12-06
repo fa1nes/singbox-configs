@@ -37,20 +37,12 @@
     "rules": [
       {
         "preferred_by": "tailscale",
-        "server": "tailscale",
-        "disable_optimistic_cache": true
+        "server": "tailscale"
       },
       {
         "domain_suffix": [
           ".local",
           ".lan"
-        ],
-        "action": "predefined"
-      },
-      {
-        "query_type": [
-          "HTTPS",
-          "SVCB"
         ],
         "action": "predefined"
       },
@@ -109,10 +101,6 @@
     "final": "cloudflare",
     "cache_capacity": 2048,
     "reverse_mapping": true,
-    "optimistic": {
-      "enabled": true,
-      "timeout": "1h"
-    },
     "timeout": "4s"
   },
   "http_clients": [
@@ -246,7 +234,7 @@
       "exclude": "(?i)(warp)",
       "health_check": {
         "enabled": true,
-        "url": "http://cp.cloudflare.com/generate_204",
+        "url": "https://cp.cloudflare.com/generate_204",
         "interval": "1h",
         "timeout": "10s"
       }
@@ -305,8 +293,7 @@
           "tls",
           "quic",
           "http",
-          "dns",
-          "stun"
+          "dns"
         ]
       },
       {
@@ -314,27 +301,8 @@
         "action": "hijack-dns"
       },
       {
-        "type": "logical",
-        "mode": "and",
-        "rules": [
-          {
-            "protocol": "stun"
-          },
-          {
-            "rule_set": "geoip-cn",
-            "invert": true
-          }
-        ],
-        "action": "reject"
-      },
-      {
         "rule_set": "doh-block",
         "port": 443,
-        "action": "reject"
-      },
-      {
-        "network": "tcp",
-        "port": 853,
         "action": "reject"
       },
       {
@@ -344,10 +312,6 @@
       {
         "clash_mode": "Global",
         "outbound": "GLOBAL"
-      },
-      {
-        "domain": "token.safebrowsing.apple",
-        "action": "reject"
       },
       {
         "rule_set": "geosite-apple",
