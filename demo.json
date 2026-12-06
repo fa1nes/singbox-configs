@@ -100,8 +100,7 @@
     ],
     "final": "cloudflare",
     "cache_capacity": 2048,
-    "reverse_mapping": true,
-    "timeout": "4s"
+    "reverse_mapping": true
   },
   "http_clients": [
     {
@@ -138,8 +137,6 @@
         "172.18.0.1/30",
         "fdfe:dcba:9876::1/126"
       ],
-      "mtu": 65535,
-      "dns_mode": "hijack",
       "auto_route": true,
       "auto_redirect": true,
       "strict_route": true,
