@@ -97,8 +97,7 @@
     ],
     "final": "cloudflare",
     "cache_capacity": 4096,
-    "reverse_mapping": true,
-    "timeout": "4s"
+    "reverse_mapping": true
   },
   "http_clients": [
     {
@@ -129,8 +128,6 @@
         "172.19.0.1/30",
         "fdfe:dcba:9876::1/126"
       ],
-      "mtu": 65535,
-      "dns_mode": "hijack",
       "auto_route": true,
       "strict_route": true,
       "platform": {
@@ -402,7 +399,6 @@
   "experimental": {
     "cache_file": {
       "enabled": true,
-      "path": "cache.db",
       "store_fakeip": true
     },
     "clash_api": {
