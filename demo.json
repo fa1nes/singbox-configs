@@ -424,6 +424,25 @@
     "default_domain_resolver": "aliyun",
     "default_http_client": "rule-download"
   },
+  "services": [
+    {
+      "tag": "api",
+      "type": "api",
+      "listen": "0.0.0.0",
+      "listen_port": 9090,
+      "secret": "你的API密钥",
+      "access_control_allow_origin": [
+        "http://127.0.0.1",
+        "http://localhost"
+      ],
+      "access_control_allow_private_network": true,
+      "dashboard": {
+        "enabled": true,
+        "path": "/etc/sing-box/dashboard",
+        "http_client": "rule-download"
+      }
+    }
+  ],
   "experimental": {
     "cache_file": {
       "enabled": true,
