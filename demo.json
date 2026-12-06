@@ -255,27 +255,8 @@
   "route": {
     "rules": [
       {
-        "process_name": [
-          "nexttrace",
-          "ntrace",
-          "iperf3",
-          "tcping",
-          "mtr",
-          "mtr-packet"
-        ],
-        "outbound": "DIRECT"
-      },
-      {
         "preferred_by": "ts-ep",
         "outbound": "ts-ep"
-      },
-      {
-        "ip_cidr": [
-          "127.0.0.0/8",
-          "::1/128"
-        ],
-        "port": 53,
-        "action": "hijack-dns"
       },
       {
         "inbound": "ts-ep",
@@ -443,25 +424,6 @@
     "default_domain_resolver": "aliyun",
     "default_http_client": "rule-download"
   },
-  "services": [
-    {
-      "tag": "api",
-      "type": "api",
-      "listen": "0.0.0.0",
-      "listen_port": 9090,
-      "secret": "你的API密钥",
-      "access_control_allow_origin": [
-        "http://127.0.0.1",
-        "http://localhost"
-      ],
-      "access_control_allow_private_network": true,
-      "dashboard": {
-        "enabled": true,
-        "path": "/etc/sing-box/dashboard",
-        "http_client": "rule-download"
-      }
-    }
-  ],
   "experimental": {
     "cache_file": {
       "enabled": true,
