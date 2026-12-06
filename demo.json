@@ -37,8 +37,7 @@
     "rules": [
       {
         "preferred_by": "tailscale",
-        "server": "tailscale",
-        "disable_optimistic_cache": true
+        "server": "tailscale"
       },
       {
         "domain_suffix": [
@@ -48,17 +47,7 @@
         "action": "predefined"
       },
       {
-        "query_type": [
-          "HTTPS",
-          "SVCB"
-        ],
-        "action": "predefined"
-      },
-      {
-        "rule_set": [
-          "fakeip-filter",
-          "geosite-apple"
-        ],
+        "rule_set": "fakeip-filter",
         "server": "aliyun"
       },
       {
@@ -109,10 +98,6 @@
     "final": "cloudflare",
     "cache_capacity": 4096,
     "reverse_mapping": true,
-    "optimistic": {
-      "enabled": true,
-      "timeout": "1h"
-    },
     "timeout": "4s"
   },
   "http_clients": [
@@ -217,15 +202,6 @@
       "interrupt_exist_connections": true
     },
     {
-      "tag": "SG",
-      "type": "selector",
-      "providers": [
-        "SUB"
-      ],
-      "include": "(?i)(新加坡|狮城|獅城|🇸🇬|singapore|(^|[^a-z])sg([0-9]+)?([^a-z]|$))",
-      "interrupt_exist_connections": true
-    },
-    {
       "tag": "US",
       "type": "selector",
       "providers": [
@@ -254,7 +230,7 @@
       "exclude": "(?i)(warp)",
       "health_check": {
         "enabled": true,
-        "url": "http://cp.cloudflare.com/generate_204",
+        "url": "https://cp.cloudflare.com/generate_204",
         "interval": "1h",
         "timeout": "10s"
       }
@@ -304,7 +280,6 @@
       },
       {
         "network": "icmp",
-        "action": "bypass",
         "outbound": "DIRECT"
       },
       {
@@ -318,36 +293,12 @@
           "quic",
           "http",
           "dns",
-          "bittorrent",
-          "stun"
+          "bittorrent"
         ]
       },
       {
         "protocol": "dns",
         "action": "hijack-dns"
-      },
-      {
-        "network": "udp",
-        "port": 443,
-        "rule_set": [
-          "geosite-cn",
-          "geoip-cn"
-        ],
-        "action": "reject"
-      },
-      {
-        "type": "logical",
-        "mode": "and",
-        "rules": [
-          {
-            "protocol": "stun"
-          },
-          {
-            "rule_set": "geoip-cn",
-            "invert": true
-          }
-        ],
-        "action": "reject"
       },
       {
         "rule_set": "doh-block",
@@ -356,7 +307,7 @@
       },
       {
         "protocol": "bittorrent",
-        "action": "reject"
+        "outbound": "DIRECT"
       },
       {
         "clash_mode": "Direct",
@@ -372,14 +323,6 @@
           "IEMonitor.exe"
         ],
         "outbound": "DOWNLOAD"
-      },
-      {
-        "domain": "token.safebrowsing.apple",
-        "action": "reject"
-      },
-      {
-        "rule_set": "geosite-apple",
-        "outbound": "DIRECT"
       },
       {
         "domain_suffix": "bgp.tools",
@@ -404,18 +347,6 @@
       {
         "rule_set": "geosite-google",
         "outbound": "US"
-      },
-      {
-        "rule_set": "telegram-dc5",
-        "outbound": "SG"
-      },
-      {
-        "rule_set": "telegram-dc13",
-        "outbound": "US"
-      },
-      {
-        "rule_set": "telegram-dc24",
-        "outbound": "PROXY"
       },
       {
         "rule_set": "geosite-geolocation-!cn",
@@ -444,7 +375,6 @@
         "tag": [
           "geosite-cn",
           "geosite-meta",
-          "geosite-apple",
           "geosite-google",
           "geosite-category-ai-!cn",
           "geosite-geolocation-!cn"
@@ -457,9 +387,6 @@
           "emby",
           "doh-block",
           "polluted-ip",
-          "telegram-dc5",
-          "telegram-dc13",
-          "telegram-dc24",
           "fakeip-filter",
           "speedtest-international"
         ],
