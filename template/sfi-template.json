@@ -44,11 +44,6 @@
         "rcode": "NXDOMAIN"
       },
       {
-        "domain_suffix": ".arpa",
-        "action": "predefined",
-        "rcode": "NXDOMAIN"
-      },
-      {
         "domain_suffix": [
           ".local",
           ".lan"
@@ -104,8 +99,7 @@
         "server": "fakeip"
       }
     ],
-    "final": "cloudflare",
-    "timeout": "2s"
+    "final": "cloudflare"
   },
   "http_clients": [
     {
@@ -130,8 +124,6 @@
       "address": [
         "172.19.0.1/30"
       ],
-      "mtu": 4064,
-      "dns_mode": "hijack",
       "auto_route": true,
       "platform": {
         "http_proxy": {
